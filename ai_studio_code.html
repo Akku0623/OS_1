@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerBoard – Internship & Placement Opportunity Board</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+    h1, h2, h3, .font-display { font-family: 'Poppins', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+  <div id="app"></div>
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50"></div>
+
+  <script>
+    const CATEGORIES = ["Software Engineering", "Data & AI", "Product & Design", "Marketing & Growth", "Finance & Consulting"];
+    const WORK_MODES = ["Remote", "On-site", "Hybrid"];
+    const OPP_TYPES = ["Internship", "Full-time", "Part-time"];
+    const APP_STATUSES = ["Applied", "Under Review", "Shortlisted", "Selected", "Rejected"];
+
+    const SEED_DB = {
+      currentUid: null,
+      opps: [
+        { id: "opp-1", title: "Frontend Engineering Intern", company: "NovaStack Technologies", companyInfo: "Cloud analytics and developer tooling used by 4,000+ engineering teams.", category: "Software Engineering", location: "Bengaluru", workMode: "Hybrid", type: "Internship", isPaid: true, stipend: "₹35,000 / month", deadline: "2026-12-30", skills: ["React", "TypeScript", "Tailwind CSS", "REST APIs"], softSkills: ["Communication", "Problem Solving"], eligibility: "B.Tech / MCA students graduating 2027-2028, CGPA >= 7.0", qualifications: "Strong HTML, CSS, JavaScript, and React fundamentals.", description: "Build accessible SaaS dashboards and interactive data views with our core web platform team.", responsibilities: ["Build reusable React UI components", "Integrate REST APIs", "Participate in peer code reviews"], instructions: "Add GitHub or portfolio links in your profile.", featured: true, createdAt: "2026-12-01T10:00:00Z" },
+        { id: "opp-2", title: "Junior Data Analyst", company: "FinPulse Analytics", companyInfo: "Fintech risk modeling and real-time transaction intelligence.", category: "Data & AI", location: "Mumbai", workMode: "On-site", type: "Full-time", isPaid: true, stipend: "₹8.5 LPA", deadline: "2027-01-10", skills: ["Python", "SQL", "Power BI", "Statistics"], softSkills: ["Analytical Thinking"], eligibility: "Final-year CS, IT, Math, or Economics graduates.", qualifications: "Proficiency in SQL and Python pandas/NumPy.", description: "Analyze financial datasets to uncover trends and build executive dashboards.", responsibilities: ["Write optimized SQL queries", "Create Power BI KPI dashboards", "Evaluate A/B tests"], instructions: "Shortlisted candidates receive a 45-min SQL test.", featured: true, createdAt: "2026-12-03T09:30:00Z" },
+        { id: "opp-3", title: "UI/UX Product Design Intern", company: "PixelCraft Studio", companyInfo: "Digital product agency designing web and mobile apps.", category: "Product & Design", location: "Remote", workMode: "Remote", type: "Internship", isPaid: true, stipend: "₹25,000 / month", deadline: "2026-12-24", skills: ["Figma", "Wireframing", "Prototyping", "Design Systems"], softSkills: ["Empathy", "Visual Storytelling"], eligibility: "Open to all students with a design portfolio.", qualifications: "Hands-on experience with Figma auto-layout and prototypes.", description: "Craft user flows, run usability sessions, and maintain design systems.", responsibilities: ["Create wireframes and mockups", "Conduct user testing", "Update design tokens"], instructions: "Include Behance/Dribbble link in profile.", featured: true, createdAt: "2026-12-04T14:00:00Z" },
+        { id: "opp-4", title: "Backend Cloud Developer (SDE-1)", company: "VeloCloud Systems", companyInfo: "High-throughput distributed microservices infrastructure.", category: "Software Engineering", location: "Hyderabad", workMode: "Hybrid", type: "Full-time", isPaid: true, stipend: "₹12 LPA", deadline: "2027-01-18", skills: ["Node.js", "Java", "PostgreSQL", "Docker", "AWS"], softSkills: ["Ownership", "Documentation"], eligibility: "2026/2027 B.Tech CSE/ECE with zero active backlogs.", qualifications: "Strong DSA, SQL, and REST architecture skills.", description: "Design resilient APIs and microservices handling millions of daily requests.", responsibilities: ["Build Node.js/Java services", "Optimize PostgreSQL queries", "Deploy on AWS"], instructions: "Complete online coding assessment within 72 hours.", featured: false, createdAt: "2026-12-05T11:15:00Z" },
+        { id: "opp-5", title: "Campus Growth & Marketing Intern", company: "EduSpark Learning", companyInfo: "Connecting university learners with industry mentors.", category: "Marketing & Growth", location: "Delhi NCR", workMode: "Remote", type: "Part-time", isPaid: false, stipend: "Unpaid (Certificate + Bonus)", deadline: "2026-12-22", skills: ["Content Writing", "Social Media", "Canva", "SEO"], softSkills: ["Leadership", "Networking"], eligibility: "Open to all streams.", qualifications: "Strong writing and social media skills.", description: "Lead campus outreach campaigns and grow student community engagement.", responsibilities: ["Coordinate campus ambassadors", "Draft newsletters", "Track campaign metrics"], instructions: "Mention campus clubs in your profile.", featured: false, createdAt: "2026-12-06T08:45:00Z" }
+      ],
+      users: [
+        { uid: "student-1", role: "student", fullName: "Aarav Sharma", email: "student@careerboard.edu", password: "Student@123", collegeName: "National Institute of Technology", courseDepartment: "B.Tech Computer Science", graduationYear: "2027", skills: ["React", "TypeScript", "Python", "SQL"], phone: "+91 98765 43210", portfolioUrl: "https://linkedin.com/in/aarav-sharma", resumeName: "Aarav_Sharma_Resume.pdf", resumeUrl: "", savedIds: ["opp-1"] },
+        { uid: "admin-1", role: "admin", fullName: "Dr. Meera Nair", email: "admin@careerboard.edu", password: "Admin@123", collegeName: "Central Placement Cell", courseDepartment: "Placement Office", graduationYear: "", skills: [], phone: "+91 98111 22334", portfolioUrl: "", resumeName: "", resumeUrl: "", savedIds: [] }
+      ],
+      apps: [
+        { id: "app-1", opportunityId: "opp-1", opportunityTitle: "Frontend Engineering Intern", companyName: "NovaStack Technologies", studentId: "student-1", studentName: "Aarav Sharma", collegeDepartment: "National Institute of Technology • B.Tech Computer Science", skills: ["React", "TypeScript", "Python", "SQL"], resumeName: "Aarav_Sharma_Resume.pdf", resumeUrl: "", status: "Shortlisted", appliedAt: "2026-12-04T12:15:00Z" },
+        { id: "app-2", opportunityId: "opp-2", opportunityTitle: "Junior Data Analyst", companyName: "FinPulse Analytics", studentId: "student-1", studentName: "Aarav Sharma", collegeDepartment: "National Institute of Technology • B.Tech Computer Science", skills: ["React", "TypeScript", "Python", "SQL"], resumeName: "Aarav_Sharma_Resume.pdf", resumeUrl: "", status: "Under Review", appliedAt: "2026-12-06T09:40:00Z" }
+      ]
+    };
+
+    const DB_KEY = "careerboard_complete_v2";
+    let db = (() => {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      localStorage.setItem(DB_KEY, JSON.stringify(SEED_DB));
+      return JSON.parse(JSON.stringify(SEED_DB));
+    })();
+    const saveDB = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
+    const curUser = () => db.users.find(u => u.uid === db.currentUid) || null;
+
+    const state = {
+      view: "landing", oppId: null, editOppId: null, authRole: "student", authMode: "login",
+      sidebarOpen: false, mobileMenu: false,
+      filters: { q: "", category: "All", location: "All", skill: "", workMode: "All", type: "All", paid: "All", sort: "newest" }
+    };
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function toast(msg, type = "success") {
+      const r = document.getElementById("toast-root");
+      r.innerHTML = `<div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border ${type === "error" ? "bg-rose-50 border-rose-200 text-rose-800" : "bg-slate-900 border-slate-800 text-white"}"><i data-lucide="${type === "error" ? "alert-circle" : "check-circle-2"}" class="w-4 h-4"></i><span class="text-sm font-medium">${esc(msg)}</span></div>`;
+      lucide.createIcons();
+      setTimeout(() => { r.innerHTML = ""; }, 3200);
+    }
+    function badge(st) {
+      const c = { "Applied": "bg-blue-50 text-blue-700 border-blue-200", "Under Review": "bg-amber-50 text-amber-700 border-amber-200", "Shortlisted": "bg-purple-50 text-purple-700 border-purple-200", "Selected": "bg-emerald-50 text-emerald-700 border-emerald-200", "Rejected": "bg-rose-50 text-rose-700 border-rose-200" }[st] || "bg-slate-100 text-slate-700";
+      return `<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${c}">${esc(st)}</span>`;
+    }
+    function nav(view, opts = {}) {
+      if (opts.oppId !== undefined) state.oppId = opts.oppId;
+      if (opts.editOppId !== undefined) state.editOppId = opts.editOppId;
+      state.view = view; state.sidebarOpen = false; state.mobileMenu = false;
+      window.scrollTo(0, 0); render();
+    }
+
+    function toggleSave(id) {
+      const u = curUser();
+      if (!u) { toast("Please sign in as a student to bookmark opportunities.", "error"); return nav("login"); }
+      if (u.role !== "student") return toast("Switch to a Student account to bookmark opportunities.", "error");
+      u.savedIds = u.savedIds || [];
+      const exists = u.savedIds.includes(id);
+      u.savedIds = exists ? u.savedIds.filter(x => x !== id) : [...u.savedIds, id];
+      saveDB();
+      toast(exists ? "Removed from Saved Opportunities." : "Bookmarked to Saved Opportunities!");
+      render();
+    }
+
+    function applyOpp(id) {
+      const u = curUser();
+      if (!u) { toast("Please sign in as a student to apply.", "error"); return nav("login"); }
+      if (u.role !== "student") return toast("Sign in as a student to apply.", "error");
+      if (db.apps.some(a => a.studentId === u.uid && a.opportunityId === id)) return toast("Already applied.", "error");
+      const o = db.opps.find(x => x.id === id);
+      db.apps.unshift({
+        id: "app-" + Date.now(), opportunityId: o.id, opportunityTitle: o.title, companyName: o.company,
+        studentId: u.uid, studentName: u.fullName,
+        collegeDepartment: `${u.collegeName || "College"} • ${u.courseDepartment || "Dept"}`,
+        skills: u.skills || [], resumeName: u.resumeName || "", resumeUrl: u.resumeUrl || "",
+        status: "Applied", appliedAt: new Date().toISOString()
+      });
+      saveDB();
+      toast(`Applied for ${o.title}!`);
+      render();
+    }
+
+    function filteredOpps() {
+      const f = state.filters, q = f.q.trim().toLowerCase(), sk = f.skill.trim().toLowerCase();
+      const list = db.opps.filter(o =>
+        (!q || o.title.toLowerCase().includes(q) || o.company.toLowerCase().includes(q) || (o.skills || []).some(s => s.toLowerCase().includes(q))) &&
+        (f.category === "All" || o.category === f.category) &&
+        (f.location === "All" || o.location === f.location) &&
+        (f.workMode === "All" || o.workMode === f.workMode) &&
+        (f.type === "All" || o.type === f.type) &&
+        (f.paid === "All" || (f.paid === "Paid" ? o.isPaid : !o.isPaid)) &&
+        (!sk || (o.skills || []).some(s => s.toLowerCase().includes(sk)))
+      );
+      const rel = o => !q ? 0 : (o.title.toLowerCase().includes(q) ? 3 : 0) + ((o.skills || []).some(s => s.toLowerCase().includes(q)) ? 2 : 0) + (o.company.toLowerCase().includes(q) ? 1 : 0);
+      return list.sort((a, b) => f.sort === "deadline" ? new Date(a.deadline) - new Date(b.deadline) : f.sort === "relevance" ? (rel(b) - rel(a) || new Date(b.createdAt) - new Date(a.createdAt)) : new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    const logo = () => `<button onclick="nav('landing')" class="inline-flex items-center gap-2"><div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white"><i data-lucide="briefcase" class="w-5 h-5"></i></div><span class="font-display font-bold text-xl">Career<span class="text-blue-600">Board</span></span></button>`;
+
+    function oppCard(o) {
+      const u = curUser();
+      const saved = (u?.savedIds || []).includes(o.id);
+      const applied = u && db.apps.some(a => a.opportunityId === o.id && a.studentId === u.uid);
+      const ini = o.company.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase();
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center font-display font-bold text-blue-700">${esc(ini)}</div>
+                <div><h3 class="font-display font-semibold text-base">${esc(o.title)}</h3><p class="text-sm text-slate-600">${esc(o.company)}</p></div>
+              </div>
+              <button type="button" onclick="toggleSave('${o.id}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium ${saved ? "bg-purple-50 border-purple-200 text-purple-700" : "border-slate-200 text-slate-500 hover:text-purple-600"}">
+                <i data-lucide="bookmark" class="w-4 h-4 ${saved ? "fill-purple-600 text-purple-600" : ""}"></i>
+                <span>${saved ? "Saved" : "Save"}</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-3 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">${esc(o.location)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-medium">${esc(o.workMode)}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-medium">${esc(o.type)}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-3">${(o.skills || []).slice(0, 4).map(s => `<span class="px-2 py-0.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-600">${esc(s)}</span>`).join("")}</div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+              <span class="font-semibold text-slate-800">${esc(o.stipend || (o.isPaid ? "Paid" : "Unpaid"))}</span>
+              <span>Due: ${new Date(o.deadline).toLocaleDateString()}</span>
+            </div>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button onclick="nav('details',{oppId:'${o.id}'})" class="flex-1 py-2 rounded-xl border border-slate-200 text-sm font-medium hover:bg-slate-50">View Details</button>
+            <button onclick="applyOpp('${o.id}')" ${applied ? "disabled" : ""} class="flex-1 py-2 rounded-xl text-sm font-semibold ${applied ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-gradient-to-r from-blue-600 to-purple-600 text-white"}">${applied ? "Applied ✓" : "Apply Now"}</button>
+          </div>
+        </div>`;
+    }
+
+    function browseUI() {
+      const f = state.filters, locs = ["All", ...new Set(db.opps.map(o => o.location))], res = filteredOpps();
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <input value="${esc(f.q)}" oninput="setFilter('q',this.value,true)" placeholder="Search job title, company, or skill..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <div class="flex gap-2">
+                <select onchange="setFilter('sort',this.value)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="newest" ${f.sort==="newest"?"selected":""}>Sort: Newest</option>
+                  <option value="deadline" ${f.sort==="deadline"?"selected":""}>Sort: Deadline</option>
+                  <option value="relevance" ${f.sort==="relevance"?"selected":""}>Sort: Relevance</option>
+                </select>
+                <button onclick="resetFilters()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-600 hover:bg-slate-50">Reset</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+              <select onchange="setFilter('category',this.value)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"><option value="All">All Categories</option>${CATEGORIES.map(c=>`<option ${f.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+              <select onchange="setFilter('location',this.value)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white">${locs.map(l=>`<option value="${esc(l)}" ${f.location===l?"selected":""}>${l==="All"?"All Locations":esc(l)}</option>`).join("")}</select>
+              <input value="${esc(f.skill)}" oninput="setFilter('skill',this.value,true)" placeholder="Skill (e.g. React)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white" />
+              <select onchange="setFilter('workMode',this.value)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"><option value="All">All Modes</option>${WORK_MODES.map(m=>`<option ${f.workMode===m?"selected":""}>${esc(m)}</option>`).join("")}</select>
+              <select onchange="setFilter('type',this.value)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"><option value="All">All Types</option>${OPP_TYPES.map(t=>`<option ${f.type===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+              <select onchange="setFilter('paid',this.value)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white"><option value="All">Paid & Unpaid</option><option value="Paid" ${f.paid==="Paid"?"selected":""}>Paid Only</option><option value="Unpaid" ${f.paid==="Unpaid"?"selected":""}>Unpaid Only</option></select>
+            </div>
+          </div>
+          <div id="opp-grid">${oppGridHtml(res)}</div>
+        </div>`;
+    }
+
+    function oppGridHtml(res) {
+      return `<p class="text-sm text-slate-600 mb-4">Showing <strong>${res.length}</strong> opportunities</p>` +
+        (res.length ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${res.map(oppCard).join("")}</div>`
+        : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No matching opportunities found.</div>`);
+    }
+
+    function setFilter(k, v, partial = false) {
+      state.filters[k] = v;
+      if (partial) { const g = document.getElementById("opp-grid"); if (g) { g.innerHTML = oppGridHtml(filteredOpps()); lucide.createIcons(); return; } }
+      render();
+    }
+    function resetFilters() { state.filters = { q: "", category: "All", location: "All", skill: "", workMode: "All", type: "All", paid: "All", sort: "newest" }; render(); }
+
+    function dashShell(navItems, title, sub, body) {
+      const u = curUser();
+      const sb = `
+        <div class="flex flex-col h-full bg-white">
+          <div class="px-5 py-5 border-b border-slate-200">${logo()}</div>
+          <div class="p-4"><div class="p-3 rounded-xl bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100"><p class="font-semibold text-sm truncate">${esc(u.fullName)}</p><p class="text-xs text-slate-500 capitalize">${esc(u.role)} Portal</p></div></div>
+          <nav class="flex-1 px-3 space-y-1">${navItems.map(n=>`<button onclick="nav('${n.v}')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium ${state.view===n.v?"bg-blue-600 text-white":"text-slate-600 hover:bg-slate-100"}"><span class="flex items-center gap-3"><i data-lucide="${n.i}" class="w-4 h-4"></i><span>${n.l}</span></span>${n.count !== undefined ? `<span class="text-xs px-2 py-0.5 rounded-full ${state.view===n.v?"bg-white/20 text-white":"bg-slate-100 text-slate-700"}">${n.count}</span>` : ""}</button>`).join("")}</nav>
+          <div class="p-3 border-t border-slate-200"><button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button></div>
+        </div>`;
+      return `
+        <div class="min-h-screen flex">
+          <aside class="hidden lg:block w-64 border-r border-slate-200 sticky top-0 h-screen shrink-0">${sb}</aside>
+          ${state.sidebarOpen ? `<div class="fixed inset-0 z-50 lg:hidden flex"><div class="fixed inset-0 bg-slate-900/40" onclick="state.sidebarOpen=false;render()"></div><aside class="relative w-72 bg-white h-full z-10">${sb}</aside></div>` : ""}
+          <div class="flex-1 flex flex-col min-w-0">
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex items-center gap-3 sticky top-0 z-30">
+              <button onclick="state.sidebarOpen=true;render()" class="lg:hidden p-2 rounded-lg border border-slate-200"><i data-lucide="menu" class="w-5 h-5"></i></button>
+              <div><h1 class="font-display font-bold text-lg sm:text-xl">${esc(title)}</h1><p class="text-xs text-slate-500">${esc(sub)}</p></div>
+            </header>
+            <main class="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">${body}</main>
+          </div>
+        </div>`;
+    }
+
+    function logout() { db.currentUid = null; saveDB(); toast("Logged out."); nav("landing"); }
+    function fillDemo(role) {
+      state.authRole = role; state.authMode = "login"; render();
+      document.getElementById("a-email").value = role === "admin" ? "admin@careerboard.edu" : "student@careerboard.edu";
+      document.getElementById("a-pass").value = role === "admin" ? "Admin@123" : "Student@123";
+    }
+    function handleAuth(e) {
+      e.preventDefault();
+      const err = document.getElementById("auth-err");
+      const showErr = m => { err.textContent = m; err.classList.remove("hidden"); };
+      const email = document.getElementById("a-email").value.trim(), pass = document.getElementById("a-pass").value;
+      if (!email || pass.length < 6) return showErr("Enter a valid email and 6+ character password.");
+      if (state.authRole === "student" && state.authMode === "register") {
+        const fullName = document.getElementById("a-name").value.trim(), collegeName = document.getElementById("a-col").value.trim(), courseDepartment = document.getElementById("a-dept").value.trim(), graduationYear = document.getElementById("a-yr").value.trim();
+        if (!fullName || !collegeName || !courseDepartment) return showErr("Fill in all required fields.");
+        if (db.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return showErr("Email already registered.");
+        const newU = { uid: "student-" + Date.now(), role: "student", fullName, email, password: pass, collegeName, courseDepartment, graduationYear, skills: [], phone: "", portfolioUrl: "", resumeName: "", resumeUrl: "", savedIds: [] };
+        db.users.push(newU); db.currentUid = newU.uid; saveDB();
+        toast("Account created!"); return nav("student-dash");
+      }
+      const found = db.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+      if (!found) return showErr("Invalid email or password.");
+      if (found.role !== state.authRole) return showErr(`Account belongs to ${found.role} portal.`);
+      db.currentUid = found.uid; saveDB();
+      toast(`Welcome back, ${found.fullName}!`);
+      nav(found.role === "admin" ? "admin-dash" : "student-dash");
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const u = curUser();
+      const finish = (resumeName, resumeUrl) => {
+        u.fullName = document.getElementById("p-name").value.trim();
+        u.collegeName = document.getElementById("p-col").value.trim();
+        u.courseDepartment = document.getElementById("p-dept").value.trim();
+        u.graduationYear = document.getElementById("p-yr").value.trim();
+        u.phone = document.getElementById("p-phone").value.trim();
+        u.portfolioUrl = document.getElementById("p-url").value.trim();
+        u.skills = document.getElementById("p-skills").value.split(",").map(s => s.trim()).filter(Boolean);
+        if (resumeName) { u.resumeName = resumeName; u.resumeUrl = resumeUrl; }
+        saveDB(); toast("Profile saved!"); render();
+      };
+      const file = document.getElementById("p-resume").files[0];
+      if (file) {
+        const rd = new FileReader();
+        rd.onload = () => finish(file.name, rd.result);
+        rd.readAsDataURL(file);
+      } else finish();
+    }
+
+    function saveOpp(e) {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("o-title").value.trim(), company: document.getElementById("o-comp").value.trim(),
+        category: document.getElementById("o-cat").value, type: document.getElementById("o-type").value,
+        workMode: document.getElementById("o-mode").value, location: document.getElementById("o-loc").value.trim(),
+        stipend: document.getElementById("o-stip").value.trim(), deadline: document.getElementById("o-dead").value,
+        isPaid: document.getElementById("o-paid").checked, featured: document.getElementById("o-feat").checked,
+        skills: document.getElementById("o-skills").value.split(",").map(s => s.trim()).filter(Boolean),
+        description: document.getElementById("o-desc").value.trim(),
+        responsibilities: document.getElementById("o-resp").value.split("\n").map(s => s.trim()).filter(Boolean),
+        eligibility: document.getElementById("o-elig").value.trim(), qualifications: "", companyInfo: ""
+      };
+      if (state.editOppId) {
+        db.opps = db.opps.map(o => o.id === state.editOppId ? { ...o, ...payload } : o);
+        toast("Opportunity updated!");
+      } else {
+        db.opps.unshift({ id: "opp-" + Date.now(), ...payload, createdAt: new Date().toISOString() });
+        toast("Opportunity published!");
+      }
+      saveDB(); nav("admin-opps");
+    }
+
+    function delOpp(id) {
+      if (!confirm("Delete this opportunity?")) return;
+      db.opps = db.opps.filter(o => o.id !== id);
+      saveDB(); toast("Deleted."); render();
+    }
+
+    function updateAppStatus(appId, st) {
+      db.apps = db.apps.map(a => a.id === appId ? { ...a, status: st } : a);
+      saveDB(); toast(`Status updated to ${st}`);
+    }
+
+    function render() {
+      const root = document.getElementById("app"), u = curUser(), dash = u?.role === "admin" ? "admin-dash" : "student-dash";
+      if (state.view.startsWith("student-") && (!u || u.role !== "student")) state.view = "login";
+      if (state.view.startsWith("admin-") && (!u || u.role !== "admin")) state.view = "login";
+
+      const myApps = u ? db.apps.filter(a => a.studentId === u.uid) : [];
+      const SNAV = [
+        { v: "student-dash", l: "Dashboard", i: "layout-dashboard" },
+        { v: "student-browse", l: "Browse Opportunities", i: "search" },
+        { v: "student-apps", l: "My Applications", i: "file-text", count: myApps.length },
+        { v: "student-saved", l: "Saved Opportunities", i: "bookmark", count: (u?.savedIds || []).length },
+        { v: "student-profile", l: "Profile", i: "user" }
+      ];
+      const ANAV = [
+        { v: "admin-dash", l: "Dashboard", i: "layout-dashboard" },
+        { v: "admin-opps", l: "Manage Opportunities", i: "briefcase" },
+        { v: "admin-form", l: "Add Opportunity", i: "plus-circle" },
+        { v: "admin-apps", l: "Applications", i: "clipboard-list" },
+        { v: "admin-students", l: "Student Management", i: "users" }
+      ];
+
+      if (state.view === "landing") {
+        const feat = db.opps.filter(o => o.featured).slice(0, 3);
+        const list = feat.length ? feat : db.opps.slice(0, 3);
+        root.innerHTML = `
+          <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">${logo()}
+              <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <button onclick="nav('landing')" class="hover:text-blue-600">Home</button>
+                <button onclick="nav('browse')" class="hover:text-blue-600">Opportunities</button>
+                <a href="#about" class="hover:text-blue-600">About</a>
+                <button onclick="nav('${u ? dash : "login"}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold">${u ? "Dashboard" : "Login"}</button>
+              </nav>
+              <button onclick="state.mobileMenu=!state.mobileMenu;render()" class="md:hidden p-2 rounded-lg border border-slate-200"><i data-lucide="menu" class="w-5 h-5"></i></button>
+            </div>
+            ${state.mobileMenu ? `<div class="md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-2 text-sm"><button onclick="nav('browse')" class="block py-1">Opportunities</button><button onclick="nav('${u?dash:"login"}')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-semibold">${u?"Dashboard":"Login"}</button></div>` : ""}
+          </header>
+          <section class="bg-white border-b border-slate-200 py-16 sm:py-24 px-4 text-center">
+            <div class="max-w-4xl mx-auto">
+              <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-tight">Discover Opportunities. <span class="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Build Your Career.</span></h1>
+              <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">Centralized campus platform to explore internships and placements, apply with your profile, and track every stage.</p>
+              <form onsubmit="event.preventDefault(); state.filters.q=document.getElementById('hero-q').value; nav('browse');" class="mt-8 max-w-2xl mx-auto bg-white p-2 rounded-2xl border border-slate-200 shadow-lg flex flex-col sm:flex-row gap-2">
+                <input id="hero-q" placeholder="Search by job title, company, or skill..." class="flex-1 px-4 py-2.5 text-sm focus:outline-none" />
+                <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold">Search Jobs</button>
+              </form>
+              <div class="mt-7 flex flex-wrap justify-center gap-4">
+                <button onclick="nav('browse')" class="px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Explore Opportunities →</button>
+                <button onclick="nav('${u?dash:"login"}')" class="px-6 py-3 rounded-xl bg-white border border-slate-300 text-sm font-semibold">Get Started</button>
+              </div>
+            </div>
+          </section>
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"><p class="text-2xl font-display font-bold text-blue-600">${db.opps.length}+</p><p class="text-sm text-slate-500">Available Opportunities</p></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"><p class="text-2xl font-display font-bold text-purple-600">1,250+</p><p class="text-sm text-slate-500">Registered Students</p></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"><p class="text-2xl font-display font-bold text-emerald-600">${Math.max(new Set(db.opps.map(o=>o.company)).size, 15)}+</p><p class="text-sm text-slate-500">Partner Companies</p></div>
+          </section>
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+            <div class="flex items-end justify-between mb-6"><h2 class="font-display font-bold text-2xl">Featured Opportunities</h2><button onclick="nav('browse')" class="text-sm font-semibold text-blue-600">View all →</button></div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${list.map(oppCard).join("")}</div>
+          </section>
+          <section id="about" class="bg-white border-y border-slate-200 py-14 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+              ${[["01","Discover","Filter internships and placements by skills, location, and work mode."],["02","Apply","Complete your profile, upload a resume, and apply in one click."],["03","Track","Monitor live status updates from Applied to Shortlisted and Selected."]].map(([n,t,d])=>`<div class="rounded-2xl border border-slate-200 p-6 bg-[#F8FAFC]"><span class="text-xs font-bold text-blue-600">STEP ${n}</span><h3 class="font-display font-semibold text-lg mt-2">${t}</h3><p class="text-sm text-slate-600 mt-2">${d}</p></div>`).join("")}
+            </div>
+          </section>
+          <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-center text-sm">© ${new Date().getFullYear()} CareerBoard • placements@careerboard.edu</footer>`;
+      } else if (state.view === "browse") {
+        root.innerHTML = `<header class="bg-white border-b border-slate-200 sticky top-0 z-30"><div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">${logo()}<div class="flex gap-4 text-sm font-medium"><button onclick="nav('landing')">Home</button><button onclick="nav('${u?dash:"login"}')" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">${u?"Dashboard":"Login"}</button></div></div></header><main class="max-w-7xl mx-auto px-4 sm:px-6 py-8"><h1 class="font-display font-bold text-2xl mb-5">Browse Opportunities</h1>${browseUI()}</main>`;
+      } else if (state.view === "details") {
+        const o = db.opps.find(x => x.id === state.oppId);
+        const applied = o && u && db.apps.some(a => a.opportunityId === o.id && a.studentId === u.uid);
+        const saved = o && (u?.savedIds || []).includes(o.id);
+        root.innerHTML = !o ? `<div class="p-10 text-center">Not found. <button onclick="nav('browse')" class="text-blue-600 underline">Back</button></div>` : `
+          <header class="bg-white border-b border-slate-200 sticky top-0 z-30"><div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">${logo()}<button onclick="nav('${u?.role==="student"?"student-browse":"browse"}')" class="text-sm text-slate-600">← Back</button></div></header>
+          <main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col md:flex-row justify-between gap-5">
+              <div><div class="flex gap-2 mb-2 text-xs font-semibold"><span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">${esc(o.type)}</span><span class="px-2.5 py-1 rounded-full bg-purple-50 text-purple-700">${esc(o.workMode)}</span></div><h1 class="font-display font-bold text-2xl sm:text-3xl">${esc(o.title)}</h1><p class="text-slate-700 font-medium mt-1">${esc(o.company)} • ${esc(o.location)}</p><p class="text-sm text-slate-500 mt-2">Compensation: <strong>${esc(o.stipend)}</strong> • Deadline: <strong>${new Date(o.deadline).toLocaleDateString()}</strong></p></div>
+              <div class="flex flex-col gap-2 shrink-0">
+                <button onclick="applyOpp('${o.id}')" ${applied?"disabled":""} class="px-6 py-3 rounded-xl text-sm font-semibold ${applied?"bg-emerald-50 text-emerald-700 border border-emerald-200":"bg-gradient-to-r from-blue-600 to-purple-600 text-white"}">${applied?"Applied ✓":"Apply Now"}</button>
+                <button type="button" onclick="toggleSave('${o.id}')" class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl border text-sm font-medium ${saved?"bg-purple-50 border-purple-200 text-purple-700":"border-slate-200 text-slate-700"}"><i data-lucide="bookmark" class="w-4 h-4 ${saved?"fill-purple-600 text-purple-600":""}"></i><span>${saved?"Saved":"Save Opportunity"}</span></button>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 text-sm text-slate-600">
+              <div><h2 class="font-display font-semibold text-base text-slate-900">Description</h2><p class="mt-1">${esc(o.description)}</p></div>
+              <div><h3 class="font-display font-semibold text-slate-900">Responsibilities</h3><ul class="list-disc pl-5 mt-1">${(o.responsibilities||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+              <div><h3 class="font-display font-semibold text-slate-900">Skills</h3><div class="flex flex-wrap gap-1.5 mt-2">${(o.skills||[]).map(s=>`<span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium">${esc(s)}</span>`).join("")}</div></div>
+              <div><h3 class="font-display font-semibold text-slate-900">Qualifications & Eligibility</h3><p class="mt-1">${esc(o.qualifications)} — ${esc(o.eligibility)}</p></div>
+              <div><h3 class="font-display font-semibold text-slate-900">About ${esc(o.company)}</h3><p class="mt-1">${esc(o.companyInfo)}</p></div>
+            </div>
+          </main>`;
+      } else if (state.view === "login") {
+        const isSt = state.authRole === "student", isReg = isSt && state.authMode === "register";
+        root.innerHTML = `
+          <div class="min-h-screen flex flex-col justify-center py-10 px-4"><div class="max-w-md w-full mx-auto">
+            <div class="text-center mb-6">${logo()}<h1 class="font-display font-bold text-2xl mt-4">${isSt?(isReg?"Create Student Account":"Student Sign In"):"Administrator Login"}</h1></div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+                <button onclick="state.authRole='student';state.authMode='login';render()" class="py-2 rounded-lg text-sm font-semibold ${isSt?"bg-white text-blue-600 shadow-sm":"text-slate-600"}">Student</button>
+                <button onclick="state.authRole='admin';state.authMode='login';render()" class="py-2 rounded-lg text-sm font-semibold ${!isSt?"bg-white text-purple-600 shadow-sm":"text-slate-600"}">Administrator</button>
+              </div>
+              <div id="auth-err" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm"></div>
+              <form onsubmit="handleAuth(event)" class="space-y-3.5">
+                ${isReg ? `<input id="a-name" placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /><input id="a-col" placeholder="College Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /><div class="grid grid-cols-2 gap-2"><input id="a-dept" placeholder="Course & Dept *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /><input id="a-yr" value="2027" placeholder="Grad Year" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>` : ""}
+                <input id="a-email" type="email" placeholder="Email Address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <input id="a-pass" type="password" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold text-sm">${isReg?"Create Student Account":"Sign In"}</button>
+              </form>
+              ${isSt ? `<p class="text-center text-sm text-slate-600 mt-4">${isReg?"Already registered?":"New student?"} <button onclick="state.authMode='${isReg?"login":"register"}';render()" class="text-blue-600 font-semibold">${isReg?"Sign in":"Register"}</button></p>` : ""}
+              <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
+                <button onclick="fillDemo('student')" class="py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold">Fill Demo Student</button>
+                <button onclick="fillDemo('admin')" class="py-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 text-xs font-semibold">Fill Demo Admin</button>
+              </div>
+            </div>
+            <p class="text-center mt-4 text-sm"><button onclick="nav('landing')" class="text-slate-500">← Back to Home</button></p>
+          </div></div>`;
+      } else if (state.view === "student-dash") {
+        const sh = myApps.filter(a=>a.status==="Shortlisted").length, pend = myApps.filter(a=>["Applied","Under Review"].includes(a.status)).length;
+        root.innerHTML = dashShell(SNAV, `Welcome, ${u.fullName.split(" ")[0]}!`, "Track applications and discover opportunities.", `
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-sm text-slate-500">Available Opportunities</p><p class="text-3xl font-display font-bold mt-1">${db.opps.length}</p></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-sm text-slate-500">Applications Submitted</p><p class="text-3xl font-display font-bold mt-1 text-blue-600">${myApps.length}</p></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-sm text-slate-500">Shortlisted</p><p class="text-3xl font-display font-bold mt-1 text-purple-600">${sh}</p></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-sm text-slate-500">Pending Review</p><p class="text-3xl font-display font-bold mt-1 text-amber-600">${pend}</p></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5"><h2 class="font-display font-semibold mb-3">Application Status Overview</h2><div class="flex flex-wrap gap-4">${APP_STATUSES.map(s=>`<div class="flex items-center gap-2">${badge(s)}<span class="font-bold text-sm">${myApps.filter(a=>a.status===s).length}</span></div>`).join("")}</div></div>
+          <div><h2 class="font-display font-semibold text-lg mb-4">Recently Added Opportunities</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-6">${db.opps.slice(0,3).map(oppCard).join("")}</div></div>`);
+      } else if (state.view === "student-browse") {
+        root.innerHTML = dashShell(SNAV, "Browse Opportunities", "Search, filter, bookmark, and apply.", browseUI());
+      } else if (state.view === "student-apps") {
+        root.innerHTML = dashShell(SNAV, "My Applications", "Track live status updates.", myApps.length ? `<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase"><tr><th class="p-4">Opportunity</th><th class="p-4">Company</th><th class="p-4">Applied</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${myApps.map(a=>`<tr><td class="p-4 font-semibold">${esc(a.opportunityTitle)}</td><td class="p-4 text-slate-600">${esc(a.companyName)}</td><td class="p-4 text-slate-500">${new Date(a.appliedAt).toLocaleDateString()}</td><td class="p-4">${badge(a.status)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="bg-white rounded-2xl border p-8 text-center text-sm text-slate-500">No applications yet.</div>`);
+      } else if (state.view === "student-saved") {
+        const saved = db.opps.filter(o => (u.savedIds || []).includes(o.id));
+        root.innerHTML = dashShell(SNAV, "Saved Opportunities", "Your bookmarked internships and job openings.", saved.length ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${saved.map(oppCard).join("")}</div>` : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-3"><p class="font-semibold text-slate-900">No saved opportunities yet</p><p class="text-sm text-slate-500">Click the <strong>Save</strong> bookmark button on any opportunity to keep it here.</p><button onclick="nav('student-browse')" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Browse Opportunities</button></div>`);
+      } else if (state.view === "student-profile") {
+        root.innerHTML = dashShell(SNAV, "Student Profile", "Update details & resume.", `
+          <form onsubmit="saveProfile(event)" class="bg-white rounded-2xl border border-slate-200 p-6 max-w-3xl space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="text-xs font-semibold">Full Name</label><input id="p-name" value="${esc(u.fullName)}" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="text-xs font-semibold">Email</label><input value="${esc(u.email)}" disabled class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm" /></div>
+              <div><label class="text-xs font-semibold">College</label><input id="p-col" value="${esc(u.collegeName||"")}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="text-xs font-semibold">Course & Dept</label><input id="p-dept" value="${esc(u.courseDepartment||"")}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="text-xs font-semibold">Graduation Year</label><input id="p-yr" value="${esc(u.graduationYear||"")}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+              <div><label class="text-xs font-semibold">Phone</label><input id="p-phone" value="${esc(u.phone||"")}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            </div>
+            <div><label class="text-xs font-semibold">Skills (comma separated)</label><input id="p-skills" value="${esc((u.skills||[]).join(", "))}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-semibold">LinkedIn / Portfolio URL</label><input id="p-url" value="${esc(u.portfolioUrl||"")}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="text-xs font-semibold block mb-1">Resume PDF</label><input type="file" id="p-resume" accept=".pdf,.doc,.docx" class="text-sm" /> ${u.resumeName ? `<span class="text-xs text-emerald-700 ml-2">Uploaded: ${esc(u.resumeName)}</span>` : ""}</div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold">Save Profile</button>
+          </form>`);
+      } else if (state.view === "admin-dash") {
+        const students = db.users.filter(x => x.role === "student");
+        root.innerHTML = dashShell(ANAV, "Administrator Dashboard", "Campus recruitment overview.", `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border p-5"><p class="text-sm text-slate-500">Opportunities Posted</p><p class="text-3xl font-display font-bold mt-1">${db.opps.length}</p></div>
+            <div class="bg-white rounded-2xl border p-5"><p class="text-sm text-slate-500">Registered Students</p><p class="text-3xl font-display font-bold mt-1 text-purple-600">${students.length}</p></div>
+            <div class="bg-white rounded-2xl border p-5"><p class="text-sm text-slate-500">Applications Received</p><p class="text-3xl font-display font-bold mt-1 text-emerald-600">${db.apps.length}</p></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border p-5"><h2 class="font-display font-semibold mb-3">Recently Posted</h2>${db.opps.slice(0,5).map(o=>`<div class="py-2 border-b last:border-0 flex justify-between text-sm"><span><strong>${esc(o.title)}</strong> • ${esc(o.company)}</span><span class="text-xs text-slate-500">${esc(o.type)}</span></div>`).join("")}</div>
+            <div class="bg-white rounded-2xl border p-5"><h2 class="font-display font-semibold mb-3">Recent Applications</h2>${db.apps.slice(0,5).map(a=>`<div class="py-2 border-b last:border-0 flex justify-between text-sm"><span><strong>${esc(a.studentName)}</strong> → ${esc(a.opportunityTitle)}</span>${badge(a.status)}</div>`).join("")}</div>
+          </div>`);
+      } else if (state.view === "admin-opps") {
+        root.innerHTML = dashShell(ANAV, "Manage Opportunities", "Edit or delete listings.", `
+          <div class="flex justify-end"><button onclick="nav('admin-form',{editOppId:null})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold">+ Add Opportunity</button></div>
+          <div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase"><tr><th class="p-4">Role & Company</th><th class="p-4">Mode / Type</th><th class="p-4">Deadline</th><th class="p-4 text-right">Actions</th></tr></thead><tbody class="divide-y">${db.opps.map(o=>`<tr><td class="p-4"><strong>${esc(o.title)}</strong><div class="text-xs text-slate-500">${esc(o.company)} • ${esc(o.location)}</div></td><td class="p-4">${esc(o.type)} • ${esc(o.workMode)}</td><td class="p-4">${new Date(o.deadline).toLocaleDateString()}</td><td class="p-4 text-right space-x-2"><button onclick="nav('admin-form',{editOppId:'${o.id}'})" class="text-blue-600 font-medium">Edit</button><button onclick="delOpp('${o.id}')" class="text-rose-600 font-medium">Delete</button></td></tr>`).join("")}</tbody></table></div>`);
+      } else if (state.view === "admin-form") {
+        const eo = state.editOppId ? db.opps.find(x => x.id === state.editOppId) : null;
+        root.innerHTML = dashShell(ANAV, eo ? "Edit Opportunity" : "Add Opportunity", "Publish listing.", `
+          <form onsubmit="saveOpp(event)" class="bg-white rounded-2xl border p-6 max-w-3xl space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input id="o-title" required value="${esc(eo?.title||"")}" placeholder="Title *" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input id="o-comp" required value="${esc(eo?.company||"")}" placeholder="Company *" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <select id="o-cat" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">${CATEGORIES.map(c=>`<option ${eo?.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+              <select id="o-type" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">${OPP_TYPES.map(t=>`<option ${eo?.type===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+              <select id="o-mode" class="px-3.5 py-2.5 rounded-xl border text-sm bg-white">${WORK_MODES.map(m=>`<option ${eo?.workMode===m?"selected":""}>${esc(m)}</option>`).join("")}</select>
+              <input id="o-loc" required value="${esc(eo?.location||"")}" placeholder="Location *" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input id="o-stip" value="${esc(eo?.stipend||"")}" placeholder="Stipend / Salary" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+              <input id="o-dead" type="date" required value="${esc(eo?.deadline||"")}" class="px-3.5 py-2.5 rounded-xl border text-sm" />
+            </div>
+            <div class="flex gap-6 text-sm"><label><input id="o-paid" type="checkbox" ${eo?eo.isPaid?"checked":"":"checked"} /> Paid</label><label><input id="o-feat" type="checkbox" ${eo?.featured?"checked":""} /> Featured</label></div>
+            <input id="o-skills" required value="${esc((eo?.skills||[]).join(", "))}" placeholder="Required skills (comma separated) *" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <textarea id="o-desc" required rows="3" placeholder="Opportunity description *" class="w-full px-3.5 py-2.5 rounded-xl border text-sm">${esc(eo?.description||"")}</textarea>
+            <textarea id="o-resp" rows="2" placeholder="Responsibilities (one per line)" class="w-full px-3.5 py-2.5 rounded-xl border text-sm">${esc((eo?.responsibilities||[]).join("\n"))}</textarea>
+            <input id="o-elig" value="${esc(eo?.eligibility||"")}" placeholder="Eligibility criteria" class="w-full px-3.5 py-2.5 rounded-xl border text-sm" />
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold">${eo?"Update":"Publish"} Opportunity</button>
+          </form>`);
+      } else if (state.view === "admin-apps") {
+        root.innerHTML = dashShell(ANAV, "Application Management", "Review applicants and update statuses.", db.apps.length ? `
+          <div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase"><tr><th class="p-4">Student</th><th class="p-4">Opportunity</th><th class="p-4">Resume</th><th class="p-4">Status</th></tr></thead><tbody class="divide-y">${db.apps.map(a=>`<tr><td class="p-4"><strong>${esc(a.studentName)}</strong><div class="text-xs text-slate-500">${esc(a.collegeDepartment)}</div></td><td class="p-4">${esc(a.opportunityTitle)}<div class="text-xs text-slate-500">${esc(a.companyName)}</div></td><td class="p-4">${a.resumeUrl?`<a href="${esc(a.resumeUrl)}" download="${esc(a.resumeName||'resume.pdf')}" class="text-blue-600 underline text-xs">Download</a>`:esc(a.resumeName||"—")}</td><td class="p-4"><select onchange="updateAppStatus('${a.id}',this.value)" class="px-2.5 py-1 rounded-lg border text-xs font-semibold">${APP_STATUSES.map(s=>`<option ${a.status===s?"selected":""}>${esc(s)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>` : `<div class="bg-white rounded-2xl border p-8 text-center text-sm text-slate-500">No applications yet.</div>`);
+      } else if (state.view === "admin-students") {
+        const students = db.users.filter(x => x.role === "student");
+        root.innerHTML = dashShell(ANAV, "Student Management", "Registered student directory.", `<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase"><tr><th class="p-4">Name & Email</th><th class="p-4">College & Dept</th><th class="p-4">Grad Year</th><th class="p-4">Applications</th></tr></thead><tbody class="divide-y">${students.map(s=>`<tr><td class="p-4"><strong>${esc(s.fullName)}</strong><div class="text-xs text-slate-500">${esc(s.email)}</div></td><td class="p-4">${esc(s.collegeName||"—")}<div class="text-xs text-slate-500">${esc(s.courseDepartment||"")}</div></td><td class="p-4">${esc(s.graduationYear||"—")}</td><td class="p-4 font-semibold">${db.apps.filter(a=>a.studentId===s.uid).length}</td></tr>`).join("")}</tbody></table></div>`);
+      }
+      lucide.createIcons();
+    }
+
+    render();
+  </script>
+</body>
+</html>
